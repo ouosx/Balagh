@@ -1,0 +1,140 @@
+{
+  "rows": 60000,
+  "scenario_groups": 96,
+  "evaluation": "3-fold grouped cross-validation by scenario",
+  "validation_rows_total": 60000,
+  "scenarios_total": 96,
+  "scenario_overlap_total_across_folds": 0,
+  "folds": [
+    {
+      "fold": 1,
+      "train_scenarios": 64,
+      "validation_scenarios": 32,
+      "train_rows": 39988,
+      "validation_rows": 20012,
+      "accuracy": 0.7455526683989606,
+      "macro_f1": 0.7447582318792887
+    },
+    {
+      "fold": 2,
+      "train_scenarios": 64,
+      "validation_scenarios": 32,
+      "train_rows": 40023,
+      "validation_rows": 19977,
+      "accuracy": 0.5103368874205336,
+      "macro_f1": 0.5089030941622407
+    },
+    {
+      "fold": 3,
+      "train_scenarios": 64,
+      "validation_scenarios": 32,
+      "train_rows": 39989,
+      "validation_rows": 20011,
+      "accuracy": 0.6862225775823297,
+      "macro_f1": 0.6824420097614589
+    }
+  ],
+  "class_distribution": {
+    "faible": 20000,
+    "moyen": 20000,
+    "élevé": 20000
+  },
+  "tfidf_logistic_regression": {
+    "accuracy": 0.64745,
+    "macro_f1": 0.6456596640149649,
+    "confusion_matrix_labels": [
+      "faible",
+      "moyen",
+      "élevé"
+    ],
+    "confusion_matrix": [
+      [
+        10506,
+        6026,
+        3468
+      ],
+      [
+        2473,
+        14296,
+        3231
+      ],
+      [
+        1622,
+        4333,
+        14045
+      ]
+    ],
+    "classification_report": {
+      "faible": {
+        "precision": 0.7195397575508526,
+        "recall": 0.5253,
+        "f1-score": 0.6072656859628335,
+        "support": 20000.0
+      },
+      "moyen": {
+        "precision": 0.5798418170756439,
+        "recall": 0.7148,
+        "f1-score": 0.6402866420333669,
+        "support": 20000.0
+      },
+      "élevé": {
+        "precision": 0.6770632472040108,
+        "recall": 0.70225,
+        "f1-score": 0.6894266640486942,
+        "support": 20000.0
+      },
+      "accuracy": 0.64745,
+      "macro avg": {
+        "precision": 0.6588149406101691,
+        "recall": 0.64745,
+        "f1-score": 0.6456596640149649,
+        "support": 60000.0
+      },
+      "weighted avg": {
+        "precision": 0.6588149406101691,
+        "recall": 0.64745,
+        "f1-score": 0.6456596640149649,
+        "support": 60000.0
+      }
+    }
+  },
+  "selective_prediction": {
+    "0.5": {
+      "coverage": 0.7860833333333334,
+      "accuracy_when_not_abstaining": 0.6958549772076752
+    },
+    "0.6": {
+      "coverage": 0.5782,
+      "accuracy_when_not_abstaining": 0.760088781275222
+    },
+    "0.7": {
+      "coverage": 0.40275,
+      "accuracy_when_not_abstaining": 0.8258638526794951
+    },
+    "0.8": {
+      "coverage": 0.24088333333333334,
+      "accuracy_when_not_abstaining": 0.8871514564450287
+    },
+    "0.9": {
+      "coverage": 0.09558333333333334,
+      "accuracy_when_not_abstaining": 0.9234524847428073
+    }
+  },
+  "current_keyword_rules_sample": {
+    "rows": 2000,
+    "coverage": 0.0555,
+    "accuracy_on_covered": 0.38738738738738737,
+    "predicted_distribution": {
+      "faible": 0,
+      "moyen": 43,
+      "élevé": 68,
+      "à_vérifier": 1889
+    }
+  },
+  "candidate_model_path": "artifacts/tfidf_logreg.joblib",
+  "warning": "Synthetic/template-like scenarios may not represent real reports; validate on anonymized, human-reviewed real examples before deployment.",
+  "train_rows_min_per_fold": 39988,
+  "train_rows_max_per_fold": 40023,
+  "validation_rows_min_per_fold": 19977,
+  "validation_rows_max_per_fold": 20012
+}

@@ -19,7 +19,7 @@ python app.py
 ```
 
 Sous Windows PowerShell, activez l’environnement avec
-`.venv\\Scripts\\Activate.ps1`, puis lancez `python app.py`. Ouvrez ensuite
+`.venv\Scripts\Activate.ps1`, puis lancez `python app.py`. Ouvrez ensuite
 <http://127.0.0.1:5000/> dans le navigateur. L’API accepte un POST JSON sur
 `/api/analyze-report` avec un champ `report_text`.
 

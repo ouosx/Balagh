@@ -1,0 +1,23 @@
+{
+  "dataset": "balagh_scolaire_synthetique_5000.csv",
+  "rows": 5000,
+  "unique_texts": 5000,
+  "scenario_families": 100,
+  "rows_per_scenario_family": 50,
+  "class_distribution": {
+    "mineur": 1000,
+    "modere": 1000,
+    "grave": 1000,
+    "a_verifier": 1000,
+    "hors_incident": 1000
+  },
+  "provenance": "100% textes synthétiques générés par scripts/generate_school_corpus_5000.py",
+  "labels": "annotations IA provisoires; aucune validation humaine",
+  "confidence_note": "score indicatif de clarté des exemples construits, non calibré comme probabilité",
+  "split_note": "toutes les variantes d'une famille doivent rester dans le même pli de validation",
+  "limitations": [
+    "Les textes synthétiques ne représentent pas nécessairement le langage réel des établissements.",
+    "L'équilibre des classes est artificiel et ne reflète pas leur fréquence réelle.",
+    "Les résultats d'évaluation mesurent seulement l'accord avec ces étiquettes générées."
+  ]
+}

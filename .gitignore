@@ -1,0 +1,23 @@
+# Python environments, caches, and secrets
+.venv/
+venv/
+venv*/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+
+# Unrelated video-analysis module and local model downloads
+video_ai/
+models/
+
+# Temporary LaTeX output; keep the PDF and source
+reports/*.aux
+reports/*.lof
+reports/*.log
+reports/*.lot
+reports/*.los
+reports/*.out
+reports/*.toc
+texput.log

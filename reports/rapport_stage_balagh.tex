@@ -1,0 +1,443 @@
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{polyglossia}
+\setdefaultlanguage{french}
+\usepackage{geometry}
+\geometry{top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{array,booktabs,longtable,tabularx,colortbl}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{float}
+\usepackage{newfloat}
+\DeclareFloatingEnvironment[fileext=los,placement=htbp,name=Schéma,listname={Liste des schémas}]{scheme}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black,pdftitle={Projet Balagh — Aide à l’orientation des signalements scolaires},pdfauthor={Hamza Ben Diab, Alaeddine Elouaddah, Mohamed Amine Chtioui}}
+\renewcommand{\tablename}{Tableau}
+\renewcommand{\figurename}{Figure}
+\captionsetup[figure]{name=Figure,font={small,it},justification=centering}
+\captionsetup[table]{name=Tableau,font=small,labelfont=it,textfont=it,justification=centering,position=top}
+\usepackage{tocloft}
+\setlength{\cftbeforechapskip}{4pt}
+\setlength{\cftchapnumwidth}{3em}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\thechapter.\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\titleformat{\chapter}[block]{\normalfont\bfseries\fontsize{16}{19}\selectfont\raggedleft}{\thechapter\quad}{0pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{54pt}
+\titleformat{\section}{\normalfont\bfseries\fontsize{14}{17}\selectfont}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{12pt}{12pt}
+\titleformat{\subsection}{\normalfont\bfseries\fontsize{12}{15}\selectfont}{\thesubsection}{0.7em}{}
+\titlespacing*{\subsection}{0pt}{6pt}{6pt}
+\titleformat{\subsubsection}{\normalfont\bfseries\fontsize{12}{15}\selectfont}{\thesubsubsection}{0.7em}{}
+\titlespacing*{\subsubsection}{0pt}{6pt}{6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\placeholder}[1]{\textcolor{gray}{\textit{[#1 à compléter]}}}
+\newcommand{\frenchchapter}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}}
+\newcommand{\source}[1]{\par\vspace{2pt}{\footnotesize\textit{Source : #1}}}
+\definecolor{balaghgreen}{HTML}{17483E}
+\definecolor{lightgreen}{HTML}{EEF2EA}
+\newcommand{\techlogo}[1]{\includegraphics[height=0.68cm,keepaspectratio]{logos/#1.png}}
+\tikzset{box/.style={draw=balaghgreen,rounded corners=3pt,fill=lightgreen,align=center,minimum height=1.05cm,text width=3.2cm},arrow/.style={-{Stealth[length=2.5mm]},thick,draw=balaghgreen}}
+
+\begin{document}
+\pagenumbering{gobble}
+
+\begin{titlepage}
+\centering
+\vspace*{0.35cm}
+\includegraphics[width=0.92\linewidth]{logo-ensiasdt.png}
+\vspace{0.65cm}
+{\color{blue!65!black}\rule{\linewidth}{1.5mm}}\\[0.7cm]
+{\Large\bfseries PROJET ACADÉMIQUE\par}
+\vspace{0.35cm}
+{\large Filière : Ingénierie Logicielle\par}
+\vspace{0.8cm}
+{\color{blue!65!black}\rule{0.88\linewidth}{0.8pt}}\\[0.3cm]
+{\fontsize{24}{28}\selectfont\bfseries BALAGH\par}
+\vspace{0.15cm}
+{\large\bfseries Plateforme d’aide à l’orientation des signalements disciplinaires scolaires\par}
+\vspace{0.3cm}
+{\color{blue!65!black}\rule{0.88\linewidth}{0.8pt}\par}
+\vspace{0.85cm}
+{\large Réalisé par\par}
+\vspace{0.25cm}
+{\bfseries HAMZA BEN DIAB\\[4pt]ALAEDDINE ELOUADDAH\\[4pt]MOHAMED AMINE CHTIOUI\par}
+\vfill
+{\large Encadré par\\[4pt]\textbf{BASMA SAAD}\par}
+\vspace{1.0cm}
+{Année universitaire 2026--2027\par}
+\end{titlepage}
+
+\frenchchapter{Dédicaces}
+\thispagestyle{empty}
+\vspace*{3cm}
+\begin{center}\itshape
+Nous dédions ce projet à nos familles, pour leur soutien, leurs encouragements et leur confiance tout au long de sa réalisation. Nous le dédions également à nos enseignants et à toutes les personnes qui nous ont accompagnés et inspirés durant notre parcours.
+\end{center}
+\clearpage
+
+\frenchchapter{Résumé}
+Balagh est un prototype web destiné à aider à orienter la lecture de signalements disciplinaires scolaires. L’application Flask reçoit un texte, applique un classifieur TF--IDF associé à une régression logistique, puis présente une catégorie indicative. Des règles locales jouent un rôle de repli et certaines situations de sécurité déclenchent une abstention orientée vers une vérification humaine. Un modèle multilingue de sentiment demeure facultatif et informatif; il ne détermine pas la gravité. Le règlement intérieur de l’établissement est consultable depuis l’interface, sans être analysé automatiquement par le classifieur.\par
+\vspace{0.5em}
+Le premier modèle utilisé dans Balagh est un pipeline TF--IDF et régression logistique dont les paramètres ont été sélectionnés par Grid Search. Il a été entraîné sur 4\,000 signalements synthétiques annotés par IA, puis évalué sur un jeu distinct de 1\,000 textes répartis par familles de scénarios. Sur ce test, l’accuracy atteint 70,9\,\% et le F1 macro 71,5\,\%. Ces résultats mesurent l’accord avec des étiquettes provisoires générées par IA; ils ne prédisent pas la performance sur des signalements réels. Le prototype demeure une aide expérimentale soumise à vérification humaine.\par
+\textbf{Mots-clés :} Balagh, signalement scolaire, gravité, traitement automatique du langage, TF--IDF, régression logistique, aide à la décision.
+\clearpage
+
+\tableofcontents
+\clearpage
+\frenchchapter{Liste des symboles et des abréviations}
+\begin{longtable}{>{\bfseries}p{3cm}p{11cm}}
+API & Interface de programmation applicative (Application Programming Interface).\\
+BERT & Bidirectional Encoder Representations from Transformers.\\
+CSV & Fichier de données tabulaires à valeurs séparées par des virgules.\\
+F1 & Moyenne harmonique de la précision et du rappel.\\
+IA & Intelligence artificielle.\\
+NLP / TAL & Natural Language Processing / traitement automatique du langage.\\
+TF--IDF & Fréquence du terme, pondérée par son inverse dans les documents (Term Frequency--Inverse Document Frequency).\\
+UI & Interface utilisateur (User Interface).\\
+\end{longtable}
+\clearpage
+\frenchchapter{Liste des figures}
+\renewcommand{\listfigurename}{Liste des figures}
+\listoffigures
+\clearpage
+\frenchchapter{Liste des tableaux}
+\renewcommand{\listtablename}{Liste des tableaux}
+\listoftables
+\clearpage
+\frenchchapter{Liste des schémas}
+\listofschemes
+\clearpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\chapter*{INTRODUCTION GÉNÉRALE}
+\addcontentsline{toc}{chapter}{Introduction générale}
+\markboth{INTRODUCTION GÉNÉRALE}{INTRODUCTION GÉNÉRALE}
+
+Les établissements d’enseignement doivent pouvoir recueillir et examiner des signalements portant sur des comportements, des conflits ou des situations de sécurité. La lecture de ces récits demande de tenir compte des faits rapportés, de leurs conséquences, de leur répétition, du contexte et des informations manquantes. Une liste de mots-clés seule ne suffit pas à distinguer une action affirmée d’une négation, une situation urgente d’un incident disciplinaire ordinaire, ou encore une demande administrative d’un incident.\par
+
+Ce rapport présente Balagh, un prototype d’aide à l’orientation des signalements scolaires. Il décrit l’application web construite avec Flask, son interface de saisie et de restitution, son API d’analyse, le classifieur textuel TF--IDF et régression logistique, les règles de secours ainsi que la place informative du modèle de sentiment. L’interface permet également de consulter le règlement intérieur fourni par l’établissement.\par
+
+La démarche est exploratoire. Le corpus utilisé comprend des textes fictifs et des annotations proposées par IA; aucune étiquette n’a reçu de validation humaine. L’évaluation rapportée sert donc à étudier la cohérence technique du prototype sur un jeu de test séparé par scénario, et non à justifier une décision disciplinaire ou à annoncer une performance en milieu réel. Le fil directeur du travail est le suivant : préciser le besoin et l’architecture, décrire les données et le modèle, présenter l’intégration, puis discuter les résultats et les limites avant de proposer les étapes de validation.
+
+\chapter{CONTEXTE, BESOIN ET OBJECTIFS}
+\section{Contexte des signalements scolaires}
+Dans un établissement scolaire, un signalement peut décrire un manquement de faible portée, un comportement répété, une atteinte physique, une menace, un danger environnemental, une situation nécessitant un accompagnement ou un événement finalement infirmé. Ces cas ne relèvent pas tous du même traitement. La gravité d’un récit ne se déduit pas du seul ton employé : il faut examiner les éléments observables et les conséquences rapportées, tout en distinguant l’urgence de protection de la qualification disciplinaire.
+
+Balagh est conçu comme un point d’appui pour parcourir cette variété de textes. Il formule une orientation indicative et rappelle que les consignes applicables doivent être consultées dans le règlement de l’établissement. La qualification finale relève des personnes compétentes et des procédures institutionnelles.
+
+\section{Problématique}
+Une approche fondée uniquement sur des règles lexicales est simple à comprendre, mais se montre fragile face aux variantes d’expression, au contexte et aux formulations niées. Un modèle entraîné sur peu d’exemples apporte une généralisation limitée et peut reproduire les biais de ses annotations. Le problème traité est donc de produire une suggestion de catégorie lisible, prudente et intégrable à l’application, sans transformer une prédiction automatique en constat de responsabilité ou en sanction.
+
+\section{Objectifs et périmètre}
+Les objectifs du prototype sont : (1) proposer une interface web de rédaction et d’analyse; (2) classer les textes dans des catégories de triage; (3) conserver des règles de sécurité et de repli; (4) séparer la gravité du sentiment; (5) donner accès au règlement intérieur; et (6) mesurer les résultats sur un jeu tenu à l’écart et documenter les limites. Le périmètre exclut l’identification des personnes, la détermination de la culpabilité, la recommandation d’une sanction et l’interprétation automatique des articles du règlement.
+
+\section{Besoins fonctionnels et non fonctionnels}
+L’utilisateur doit pouvoir saisir un texte, recevoir une catégorie et une justification indicative, voir les indices lexicaux retenus et consulter le règlement. Le service doit vérifier la validité de la requête, appliquer des mécanismes de prudence et garder le sentiment séparé. L’interface rappelle d’éviter les données personnelles. Le prototype ne présente toutefois pas de système complet d’authentification, de journalisation réglementée, de gestion des dossiers ou d’hébergement de production.
+
+\chapter{CONCEPTION ET ARCHITECTURE DE BALAGH}
+\section{Parcours utilisateur}
+L’utilisateur rédige les faits observés, puis soumet le signalement à l’interface. Le navigateur envoie une requête JSON à l’API Flask. Le service examine les risques de sécurité et les mentions contextualisées, interroge le modèle principal quand il est disponible, puis utilise les règles si le modèle ne peut pas fournir une proposition suffisante. Le résultat est affiché comme une orientation à vérifier. L’utilisateur peut ensuite ouvrir le règlement intérieur intégré à l’interface.
+
+\begin{scheme}[H]
+\centering
+\begin{tikzpicture}[node distance=0.8cm and 0.7cm]
+\node[box] (user) {Utilisateur\\rédige les faits};
+\node[box,right=of user] (ui) {Interface web\\HTML / CSS / JavaScript};
+\node[box,right=of ui] (api) {API Flask\\POST /api/analyze-report};
+\node[box,below left=1.1cm and 0.1cm of api] (safety) {Contexte, règles\\et vérifications};
+\node[box,below right=1.1cm and 0.1cm of api] (model) {TF--IDF +\\régression logistique};
+\node[box,below=2.2cm of api] (result) {Catégorie indicative\\et vérification humaine};
+\draw[arrow] (user)--(ui); \draw[arrow] (ui)--(api);
+\draw[arrow] (api)--(safety); \draw[arrow] (api)--(model);
+\draw[arrow] (safety)--(result); \draw[arrow] (model)--(result);
+\end{tikzpicture}
+\caption{Architecture logique de Balagh}
+\label{sch:architecture}
+\end{scheme}
+
+\section{Architecture logicielle}
+Le serveur défini dans \texttt{app.py} expose une route GET \texttt{/} pour servir la page et une route POST \texttt{/api/analyze-report} pour l’analyse JSON. Le template \texttt{templates/index.html}, la feuille \texttt{static/style.css} et le script \texttt{static/app.js} composent l’interface. Le module \texttt{nlp/nlp\_service.py} regroupe le chargement des modèles, la normalisation, les règles contextuelles et l’orchestration de la prédiction. L’artefact entraîné est enregistré dans \texttt{artifacts/}.
+
+\section{Technologies utilisées}
+La stack de Balagh associe un serveur Python, une interface web légère et un classifieur NLP local. Le tableau ci-dessous résume le rôle de chaque composant effectivement présent dans le prototype et affiche ses logos officiels lorsque ceux-ci existent.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.35}
+\arrayrulecolor{blue!45}
+\begin{longtable}{@{}p{2.7cm}p{10.75cm}p{2.4cm}@{}}
+\caption{Technologies et composants de la stack Balagh}\label{tab:stack-balagh}\\
+\textbf{Composant} & \textbf{Rôle dans le projet} & \textbf{Logo}\\\hline
+\endfirsthead
+\multicolumn{3}{l}{\textit{Suite du tableau \thetable}}\\[3pt]
+\textbf{Composant} & \textbf{Rôle dans le projet} & \textbf{Logo}\\\hline
+\endhead
+\textbf{Python} & Langage du serveur et des modules de traitement; il orchestre les routes, la préparation des textes et l’appel au classifieur. & \techlogo{python}\\\hline
+\textbf{Flask} & Framework web qui sert la page d’accueil et expose l’API REST, notamment la route \texttt{/api/analyze-report}. & \techlogo{flask}\\\hline
+\textbf{scikit-learn} & Fournit le pipeline TF--IDF et la régression logistique utilisés par le modèle principal de gravité. & \techlogo{scikitlearn}\\\hline
+\textbf{HTML, CSS et JavaScript} & Composent l’interface de saisie et de résultat; le navigateur transmet le signalement à l’API et affiche son orientation. & \techlogo{html5}\hspace{2pt}\techlogo{css3}\hspace{2pt}\techlogo{javascript}\\\hline
+\textbf{Joblib} & Enregistre et recharge localement l’artefact du classifieur entraîné. & --\\\hline
+\textbf{Transformers et PyTorch} & Chargent, si disponibles, un modèle de sentiment multilingue à titre informatif. Ce résultat ne détermine pas la gravité. & \techlogo{huggingface}\hspace{3pt}\techlogo{pytorch}\\\hline
+\end{longtable}
+\endgroup
+\source{code du projet : \texttt{app.py}, \texttt{nlp/nlp\_service.py}, \texttt{templates/index.html}, \texttt{static/app.js} et artefacts locaux. Joblib est indiqué sans logo, car le projet n’a pas de logo officiel distinct.}
+
+\section{Sécurité, confidentialité et supervision humaine}
+Le champ de saisie est plafonné à 10\,000 caractères et l’API valide que le texte reçu est une chaîne non vide. La couche de contexte tente de repérer les négations dans une fenêtre locale, certains contextes accidentels et des situations pédagogiques; cette heuristique n’est pas un analyseur grammatical complet. Des catégories de risque (arme, automutilation, urgence médicale, personne introuvable, etc.) imposent une orientation vers une vérification humaine.\par
+
+Le prototype n’établit ni les faits ni la responsabilité. Les scores sont indicatifs, non calibrés comme probabilités de vérité. Le texte peut contenir des informations sensibles : les exemples réels, dans les travaux ultérieurs, devront être minimisés, anonymisés, protégés et traités conformément aux règles de l’établissement. La mise en production demanderait notamment un cadre d’accès, de conservation, de sécurité et de gouvernance des données.
+
+\chapter{DONNÉES ET MODÉLISATION NLP}
+\section{Constitution et provenance du corpus}
+Le corpus utilisé pour le premier modèle Balagh contient 5\,000 signalements entièrement synthétiques, répartis en 100 familles de scénarios avec 50 formulations par famille. Chaque classe compte 1\,000 exemples : \texttt{mineur}, \texttt{modere}, \texttt{grave}, \texttt{a\_verifier} et \texttt{hors\_incident}. Les textes sont identifiés comme fictifs et les étiquettes sont des annotations IA provisoires. Les champs de validation humaine restent vides; le corpus ne doit donc pas être présenté comme une collection de faits réels ou d’étiquettes expertes.\par
+
+\begin{table}[H]
+\centering\small
+\caption{Composition du corpus synthétique utilisé par Balagh}
+\begin{tabular}{p{8cm}r}
+\toprule Élément & Nombre\\\midrule
+Signalements synthétiques & 5\,000\\
+Familles de scénarios & 100\\
+Formulations par famille & 50\\
+Exemples par catégorie & 1\,000\\
+Exemples d’apprentissage & 4\,000\\
+Exemples de test distinct & 1\,000\\
+Chevauchement de familles entre apprentissage et test & 0\\
+Étiquettes validées par une personne & 0\\
+\bottomrule
+\end{tabular}
+\source{\texttt{data/balagh\_scolaire\_synthetique\_5000.manifest.json} et rapport de Grid Search.}
+\end{table}
+
+\section{Grille de gravité et catégories}
+La grille est conçue pour l’orientation, pas pour prononcer une sanction. Elle décrit cinq classes : \texttt{mineur} pour un fait isolé à faible impact; \texttt{modere} pour un comportement non violent répété ou une atteinte limitée; \texttt{grave} pour une violence physique accompagnée d’une blessure rapportée ou un harcèlement persistant avec conséquence sérieuse explicitée; \texttt{a\_verifier} pour une menace, un risque ou un contexte à éclaircir; et \texttt{hors\_incident} pour une demande administrative, une hypothèse ou l’absence confirmée d’incident. Les catégories de risque sont des abstentions de triage, non des niveaux de sanction.\par
+
+La grille examine séparément l’urgence, les conséquences décrites, la répétition, la nature des faits, la négation et les informations manquantes. Une situation peut nécessiter une intervention urgente sans que le système décide de sa qualification disciplinaire. Les annotations d’entraînement, leur score de confiance et les motifs restent provisoires.
+
+\begin{table}[H]
+\centering\small
+\caption{Catégories de sortie du prototype}
+\begin{tabularx}{\linewidth}{p{3.1cm}p{3.2cm}X}
+\toprule Catégorie & Niveau retourné & Interprétation indicative\\\midrule
+\texttt{mineur} & 1 & Fait isolé à faible impact décrit.\\
+\texttt{modere} & 2 & Comportement répété ou atteinte limitée décrite.\\
+\texttt{grave} & 3 & Atteinte physique avec blessure ou conséquence sérieuse explicitée.\\
+\texttt{a\_verifier} & Aucun & Incertitude, risque ou contexte exigeant un examen humain.\\
+\texttt{hors\_incident} & Aucun & Aucun incident disciplinaire établi dans le texte.\\
+\bottomrule
+\end{tabularx}
+\source{grille provisoire du projet, non équivalente au règlement intérieur.}
+\end{table}
+
+\section{Prétraitement et séparation des données}
+Le découpage externe stratifié par familles de scénarios réserve 4\,000 exemples (80 familles) à l’apprentissage et 1\,000 exemples (20 familles) au test. Aucun scénario n’est partagé entre les deux ensembles. Les 1\,000 exemples de test n’ont pas participé à la sélection des paramètres ni à l’ajustement du modèle. Le test équilibré contient 200 exemples de chaque catégorie; cet équilibre est artificiel et ne reflète pas la fréquence réelle des incidents.\par
+
+\section{Classifieur TF--IDF et régression logistique}
+Une régression logistique multiclasse apprend à associer les vecteurs TF--IDF aux catégories. Les poids de classe sont équilibrés. Pour choisir les paramètres du premier modèle utilisé par Balagh, un Grid Search a comparé 48 configurations portant sur l’analyse par mots ou par caractères, les tailles des n-grammes, le nombre minimal d’occurrences et la régularisation. La sélection maximise l’accuracy moyenne d’une validation croisée stratifiée en quatre plis, groupée par familles de scénarios et limitée aux 4\,000 exemples d’apprentissage. Le meilleur réglage utilise des n-grammes de caractères \texttt{char\_wb} de taille 2 à 5, \texttt{min\_df=2}, au plus 30\,000 caractéristiques et \texttt{C=1}. Le pipeline est entraîné sur la partition complète d’apprentissage puis enregistré avec Joblib et rechargé par le service NLP. Scikit-learn fournit les outils TF--IDF et de régression logistique [1,2].\par
+
+Le modèle est un classifieur supervisé de texte, même si les étiquettes employées sont provisoires et générées par IA. La confiance renvoyée est le maximum des scores de sortie du classifieur. Elle sert ici à une règle de seuil expérimentale de 0,40; elle n’a pas fait l’objet d’une calibration statistique et ne doit pas être interprétée comme la probabilité que l’incident ait réellement eu lieu.
+
+\section{Règles de secours et sentiment informatif}
+Les règles locales recherchent des indices lexicaux et tentent d’écarter certaines mentions niées ou pédagogiques. Si le modèle manque, si sa confiance est inférieure au seuil, ou si une règle de sécurité prime, le service peut basculer vers une classe issue des règles ou s’abstenir en \texttt{a\_verifier}. Cette couche reste heuristique et peut manquer des constructions complexes. Elle ne remplace pas le protocole de sécurité de l’établissement.\par
+
+Le modèle \texttt{nlptown/bert-base-multilingual-uncased-sentiment} est un classifieur de sentiment à étoiles. BERT est un modèle de représentation pré-entraîné pouvant être adapté à diverses tâches par réglage fin [4]; la carte du modèle décrit la version de sentiment utilisée [5]. Dans Balagh, le résultat de sentiment est facultatif et seulement informatif. Il n’alimente pas le calcul de gravité. La transformation expérimentale des étoiles en gravité n’est pas une comparaison équitable, car les classes natives du sentiment ne correspondent ni aux abstentions ni aux catégories disciplinaires.
+
+\chapter{RÉALISATION ET INTÉGRATION}
+\section{Interface web et API}
+La page d’accueil présente Balagh comme un outil d’aide aux consignes disciplinaires scolaires. Elle comprend un formulaire de saisie, un compteur de caractères, un bouton d’analyse, un panneau de résultat, des explications de prudence et des consignes de rédaction. La zone de résultat affiche notamment la classe, la raison indicative, les mots-clés contextualisés et une rubrique de sentiment explicitement étiquetée « informatif uniquement ». Le pied de page rappelle que la décision revient à une personne.\par
+
+L’API \texttt{POST /api/analyze-report} reçoit un objet JSON contenant \texttt{report\_text}; elle renvoie le texte, le niveau disciplinaire s’il y en a un, la catégorie et des détails tels que la confiance, la méthode, les indices, la raison et la demande de relecture. Une requête invalide produit une erreur 400; si un modèle requis n’est pas disponible, le service peut répondre par une erreur 503.
+
+\section{Flux de traitement d’un signalement}
+À l’arrivée du texte, le service vérifie sa forme et sa longueur. Il recherche les déclencheurs de sécurité et évalue les mentions lexicales dans leur contexte local. Quand les conditions le permettent, le classifieur produit une distribution de scores et la catégorie la mieux notée. Si le seuil expérimental est atteint, la proposition du modèle est retournée. Sinon, le code tente le repli par règles ou choisit une abstention. Tous les résultats exigent une vérification humaine, comme l’indique le champ \texttt{requires\_review}.
+
+\section{Présentation des interfaces}
+Cette partie montre les écrans visibles par l’utilisateur dans l’application Balagh. Les captures sont issues de l’interface du projet et illustrent deux états du parcours : la saisie d’un signalement puis l’affichage d’une orientation après analyse. Elles servent à expliquer l’usage; elles ne constituent pas une preuve de performance du classifieur.
+
+\subsection{Écran d’accueil et saisie du signalement}
+La page d’accueil présente le nom de Balagh et l’objectif d’orientation disciplinaire. Le panneau de gauche permet de décrire les faits avec ses propres mots. Le formulaire affiche un exemple, un compteur de caractères, un rappel de ne pas inscrire de données personnelles, ainsi que les boutons d’effacement et de lancement de l’analyse. Le panneau de droite attend le résultat. Les repères placés sous le formulaire encouragent à situer les faits, décrire les conséquences et préserver l’anonymat.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\textwidth]{interface-saisie-balagh.png}
+\caption{Page d’accueil et formulaire de saisie de Balagh}
+\label{fig:interface-saisie}
+\end{figure}
+
+\subsection{Écran de résultat de l’analyse}
+La capture ci-dessous illustre l’écran de résultat pour un signalement de coups avec blessure, dans un état où les règles locales de secours fournissent l’orientation « Grave ». Elle documente l’affichage et le mécanisme de repli; les performances du classifieur principal sont mesurées séparément sur le test de 1\,000 exemples. Toute orientation doit être confirmée par une personne; le sentiment reste informatif uniquement.
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{interface-resultat-balagh.png}
+\caption{Résultat indicatif affiché après l’analyse d’un signalement}
+\label{fig:interface-resultat}
+\end{figure}
+
+\section{Consultation du règlement intérieur}
+Le règlement intérieur ENSIASDT daté du 21 septembre 2025 a été intégré comme PDF consultable dans une section de la page d’accueil. L’utilisateur peut l’ouvrir, le télécharger ou le lire dans le lecteur intégré. Cette intégration donne accès au document de référence, mais elle n’extrait pas ses articles et ne relie pas automatiquement une prédiction à une consigne précise. L’utilisateur doit donc effectuer lui-même cette consultation et vérifier la version applicable.
+
+\section{Installation et lancement local}
+Depuis la racine du dépôt, les commandes suivantes créent un environnement Python, installent les dépendances et démarrent l’application.
+\subsection{Linux}
+\begin{verbatim}
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python app.py
+\end{verbatim}
+\subsection{Windows — PowerShell}
+\begin{verbatim}
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python app.py
+\end{verbatim}
+L’adresse locale par défaut est \url{http://127.0.0.1:5000/}. Le serveur intégré Flask convient au développement local; sa documentation déconseille de l’utiliser comme serveur de production [3]. La page d’accueil doit être ouverte par HTTP à l’adresse locale pendant que le serveur fonctionne, et non en ouvrant directement le fichier HTML.
+
+\chapter{ÉVALUATION, RÉSULTATS ET DISCUSSION}
+\section{Protocole d’évaluation}
+Les métriques ci-dessous proviennent du jeu de test distinct de 1\,000 textes, isolé par familles de scénarios. L’apprentissage et le test ne partagent aucun scénario; le test comporte 200 exemples dans chacune des cinq classes. Les performances mesurent l’accord du modèle avec les annotations IA provisoires. L’accuracy mesure la part des prédictions exactes; la précision, le rappel et le F1 macro donnent le même poids à chaque classe.
+
+\section{Résultats quantitatifs}
+Le premier modèle utilisé dans Balagh obtient une accuracy de 70,9\,\%, une précision macro de 75,2\,\%, un rappel macro de 70,9\,\%, un F1 macro de 71,5\,\% et un F1 pondéré de 71,5\,\%. Le Grid Search améliore l’accuracy de 3,9 points par rapport à la configuration TF--IDF de référence évaluée sur le même découpage (67,0\,\%); le F1 macro progresse de 4,9 points (66,6\,\% à 71,5\,\%). La validation croisée du réglage retenu donne 66,9\,\% d’accuracy moyenne, avec un écart-type de 10,4 points entre plis. Les erreurs restent importantes pour \texttt{modere}, \texttt{a\_verifier} et \texttt{hors\_incident}; la classe \texttt{grave} obtient ici un F1 de 1,00. Tous ces résultats portent uniquement sur des textes synthétiques et des annotations IA.
+
+\begin{table}[H]
+\centering\small
+\caption{Métriques globales du classifieur sur le jeu de test}
+\begin{tabular}{lrrrr}
+\toprule
+Classe & Précision & Rappel & F1-score & Support\\
+\midrule
+Accuracy & -- & -- & 0,709 & 1\,000\\
+Moyenne macro & 0,752 & 0,709 & 0,715 & 1\,000\\
+Moyenne pondérée & 0,752 & 0,709 & 0,715 & 1\,000\\
+\bottomrule
+\end{tabular}
+\source{artifacts/tfidf\_logreg\_scolaire\_5000\_gridsearch\_candidate.metrics.json; calcul sur données fictives annotées par IA.}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Effet du Grid Search sur le même jeu de test}
+\begin{tabular}{lrr}
+\toprule Configuration évaluée & Accuracy & F1 macro\\\midrule
+Référence TF--IDF sur le corpus de 5\,000 textes & 67,0\,\% & 66,6\,\%\\
+Paramètres sélectionnés par Grid Search & 70,9\,\% & 71,5\,\%\\
+Écart observé & +3,9 points & +4,9 points\\
+\bottomrule
+\end{tabular}
+\source{Évaluations sur la même partition groupée de 1\,000 textes; les deux configurations partagent les mêmes données d’apprentissage et de test.}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Précision, rappel et F1-score par catégorie}
+\begin{tabular}{lrrrr}
+\toprule
+Catégorie & Précision & Rappel & F1-score & Support\\
+\midrule
+mineur & 0,812 & 0,755 & 0,782 & 200\\
+modere & 0,503 & 0,750 & 0,602 & 200\\
+grave & 1,000 & 1,000 & 1,000 & 200\\
+a\_verifier & 0,480 & 0,480 & 0,480 & 200\\
+hors\_incident & 0,966 & 0,560 & 0,709 & 200\\
+\midrule
+Accuracy & -- & -- & 0,709 & 1\,000\\
+Moyenne macro & 0,752 & 0,709 & 0,715 & 1\,000\\
+Moyenne pondérée & 0,752 & 0,709 & 0,715 & 1\,000\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La matrice suivante donne les lignes réelles et colonnes prédites, dans l’ordre mineur, modere, grave, a\_verifier, hors\_incident. Elle met en évidence les confusions entre classes voisines et les erreurs résiduelles sur le jeu synthétique.
+
+\begin{table}[H]
+\centering\small
+\caption{Matrice de confusion (réel en ligne, prédit en colonne)}
+\begin{tabular}{lrrrrr}
+\toprule & Min. & Mod. & Grav. & À vér. & Hors\\\midrule
+Min. & 151 & 3 & 0 & 46 & 0\\
+Mod. & 35 & 150 & 0 & 15 & 0\\
+Grav. & 0 & 0 & 200 & 0 & 0\\
+À vér. & 0 & 100 & 0 & 96 & 4\\
+Hors & 0 & 45 & 0 & 43 & 112\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Seuil de confiance et abstention}
+Dans l’application, une prédiction du modèle n’est retenue que si son score maximal atteint le seuil expérimental de 0,40. Ce score n’est pas calibré comme une probabilité de vérité. En dessous du seuil, en cas d’indisponibilité du modèle ou lorsqu’une règle de sécurité s’applique, le service peut revenir aux règles locales ou demander une vérification humaine. Les métriques présentées plus haut évaluent les prédictions du classifieur sur le test réservé; elles ne mesurent pas la couverture opérationnelle après application de ces mécanismes.
+
+\section{Place du modèle de sentiment}
+Le modèle de sentiment multilingue reste une information facultative de l’interface. Il n’est pas entraîné pour reconnaître les catégories disciplinaires et n’intervient pas dans l’accuracy ni dans le choix du niveau de gravité. Une conversion de ses étoiles en classes disciplinaires ne constituerait pas une comparaison valide; l’évaluation de ce rapport porte sur le classifieur TF--IDF et régression logistique.
+
+\section{Limites, risques et améliorations}
+La principale limite concerne la provenance : les 5\,000 textes sont synthétiques et les étiquettes sont des propositions IA, sans validation humaine. Les familles de scénarios et l’équilibre des catégories ne reproduisent pas nécessairement le vocabulaire, les procédures ou les fréquences rencontrées dans l’établissement. L’écart-type de 10,4 points entre les plis de validation croisée souligne la variabilité des résultats. Le test indépendant de 1\,000 textes reste un test synthétique issu du même processus de génération; il ne permet pas d’estimer directement la performance sur des signalements réels. Les scores de confiance ne sont pas calibrés. Les règles locales ne comprennent pas toutes les constructions de langue et le règlement reste consultable, mais n’est pas analysé sémantiquement.\par
+
+La suite recommandée est une validation de la grille par l’établissement, suivie d’une annotation humaine indépendante de signalements réels anonymisés et autorisés. Un protocole doit mesurer l’accord entre annotateurs et arbitrer les divergences. Les données doivent être séparées par incident ou scénario et par période, puis évaluées sur un échantillon futur distinct. Il faudra rapporter les erreurs par classe, l’accuracy équilibrée, la précision, le rappel, le F1, la calibration et la couverture des abstentions. Le seuil doit être choisi avec les responsables métiers, et les alertes urgentes doivent être contrôlées séparément. Le règlement pourrait ensuite faire l’objet d’une indexation documentaire avec renvoi explicite aux articles, sous supervision humaine.
+
+\chapter*{CONCLUSION GÉNÉRALE}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+Ce rapport a présenté la conception et l’intégration de Balagh, prototype web de soutien à l’orientation de signalements disciplinaires scolaires. Le premier modèle utilisé par l’application est un classifieur TF--IDF et régression logistique dont les paramètres ont été sélectionnés par Grid Search. Il fonctionne avec des règles de sécurité et de repli; le sentiment demeure informatif et le règlement intérieur est consultable séparément.\par
+
+Sur un test synthétique distinct de 1\,000 textes, le modèle obtient 70,9\,\% d’accuracy et 71,5\,\% de F1 macro. Le Grid Search améliore l’accuracy de 3,9 points par rapport à la configuration de référence évaluée sur le même découpage, mais l’objectif de 75\,\% n’est pas atteint. Ces chiffres décrivent l’accord avec des annotations IA provisoires et ne mesurent pas la performance sur des signalements réels. Balagh reste un outil d’aide soumis à contrôle humain; aucune classe ne détermine la culpabilité ni une sanction. Une validation par les responsables de l’établissement et une évaluation sur des données réelles, représentatives, anonymisées et autorisées seront nécessaires avant tout usage opérationnel.
+
+\frenchchapter{Références bibliographiques}
+\begin{enumerate}[label={[\arabic*]},leftmargin=1.1cm,itemsep=0.6em]
+\item Scikit-learn, « Feature extraction of text data — TfidfVectorizer », documentation officielle, \url{https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html}, consultée le 28 novembre 2026.
+\item Scikit-learn, « LogisticRegression », documentation officielle, \url{https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html}, consultée le 28 novembre 2026.
+\item Pallets Projects, « Quickstart — Flask Documentation », \url{https://flask.palletsprojects.com/en/stable/quickstart/}, consultée le 28 novembre 2026.
+\item DEVLIN, Jacob; CHANG, Ming-Wei; LEE, Kenton; TOUTANOVA, Kristina, « BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding », arXiv:1810.04805, 2018, \url{https://arxiv.org/abs/1810.04805}.
+\item NLP Town, « bert-base-multilingual-uncased-sentiment », fiche de modèle, Hugging Face, \url{https://huggingface.co/nlptown/bert-base-multilingual-uncased-sentiment}, consultée le 28 novembre 2026.
+\item ENSIASDT, \textit{Règlement intérieur ENSIASDT}, version datée du 21 septembre 2025, PDF fourni par l’utilisateur.
+\end{enumerate}
+
+\frenchchapter{Annexes}
+\section*{Annexe A — Exemple de requête à l’API}
+\addcontentsline{toc}{chapter}{Annexe A — Exemple de requête à l’API}
+\begin{verbatim}
+curl -X POST http://127.0.0.1:5000/api/analyze-report \\
+  -H "Content-Type: application/json" \\
+  -d '{"report_text":"Un élève a frappé un camarade."}'
+\end{verbatim}
+La réponse comprend la catégorie, le niveau numérique s’il y en a un, la méthode employée, la confiance indicative et les raisons de vérification. Les champs précis sont définis dans \texttt{app.py}.
+
+\section*{Annexe B — Éléments reproductibles du dépôt}
+\addcontentsline{toc}{chapter}{Annexe B — Éléments reproductibles du dépôt}
+Les principaux fichiers relatifs au prototype sont : \begin{itemize}[leftmargin=1cm]
+\item \texttt{app.py} : routes web et API.
+\item \texttt{nlp/nlp\_service.py} : orchestration du traitement automatique du langage.
+\item \path{scripts/grid_search_school_5000.py} : recherche des hyperparamètres et évaluation.
+\item \texttt{docs/grille\_annotation\_scolaire.md} : grille d’annotation provisoire.
+\item \path{data/balagh_scolaire_synthetique_5000.csv} : corpus synthétique annoté par IA.
+\item \path{artifacts/tfidf_logreg_scolaire_5000_deployed.joblib} : modèle principal utilisé par Balagh.
+\item \path{artifacts/tfidf_logreg_scolaire_5000_gridsearch_candidate.metrics.json} : métriques du test réservé.
+\end{itemize}
+
+\end{document}

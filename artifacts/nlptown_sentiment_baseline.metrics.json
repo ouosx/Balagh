@@ -1,0 +1,76 @@
+{
+  "sentiment_model": "nlptown/bert-base-multilingual-uncased-sentiment",
+  "test_rows": 40,
+  "test_scenario_groups": 20,
+  "scenario_overlap": 0,
+  "gold_distribution": {
+    "a_verifier": 10,
+    "mineur": 8,
+    "modere": 8,
+    "grave": 6,
+    "hors_incident": 8
+  },
+  "star_distribution": {
+    "1": 18,
+    "2": 5,
+    "3": 9,
+    "4": 7,
+    "5": 1
+  },
+  "star_to_severity_mapping": {
+    "1-2 stars": "grave",
+    "3 stars": "modere",
+    "4-5 stars": "mineur"
+  },
+  "tfidf_accuracy_all_5_classes": 0.65,
+  "sentiment_mapped_accuracy_all_5_classes": 0.2,
+  "ordered_severity_rows": 22,
+  "ordered_severity_coverage_of_test": 0.55,
+  "tfidf_accuracy_on_same_ordered_rows": 0.6363636363636364,
+  "sentiment_mapped_accuracy_on_same_ordered_rows": 0.36363636363636365,
+  "sentiment_mapped_confusion_matrix_labels": [
+    "mineur",
+    "modere",
+    "grave",
+    "a_verifier",
+    "hors_incident"
+  ],
+  "sentiment_mapped_confusion_matrix": [
+    [
+      0,
+      3,
+      5,
+      0,
+      0
+    ],
+    [
+      2,
+      3,
+      3,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      5,
+      0,
+      0
+    ],
+    [
+      2,
+      2,
+      6,
+      0,
+      0
+    ],
+    [
+      4,
+      0,
+      4,
+      0,
+      0
+    ]
+  ],
+  "warning": "La conversion des étoiles en gravité est arbitraire et externe au modèle. Le modèle de sentiment ne prédit nativement ni a_verifier ni hors_incident; ces chiffres ne constituent pas une comparaison équitable de deux modèles de gravité et n'indiquent pas la performance sur des incidents réels."
+}

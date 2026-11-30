@@ -1,0 +1,90 @@
+import unittest
+from unittest.mock import Mock, patch
+
+from app import app
+from nlp import nlp_service as service
+
+
+class ReportAnalysisTests(unittest.TestCase):
+    def setUp(self):
+        self.client = app.test_client()
+        service.load_classifier.cache_clear()
+
+    def test_invalid_requests(self):
+        for payload in ([], {}, {"report_text": None}, {"report_text": 5},
+                        {"report_text": "   "}, {"report_text": "x" * 10001}):
+            with self.subTest(payload_type=type(payload)):
+                self.assertEqual(self.client.post('/api/analyze-report', json=payload).status_code, 400)
+        self.assertEqual(self.client.post('/api/analyze-report', data='{', content_type='application/json').status_code, 400)
+
+    def test_missing_model(self):
+        with patch.object(service, 'load_classifier', side_effect=service.ModelUnavailableError('Indisponible')):
+            response = self.client.post('/api/analyze-report', json={"report_text": "Un incident."})
+        self.assertEqual(response.status_code, 503)
+
+    def test_rules_and_api(self):
+        cases = [
+            ("L'élève a beaucoup participé.", None),
+            ("Aucune violence n'a été constatée.", None),
+            ("Il n'a pas frappé son camarade.", None),
+            ("Aucune arme, mais il a frappé son camarade.", 3),
+            ("Il est en retard.", 1),
+            ("Il a INSULTÉ son professeur.", 2),
+            ("Il a donne des coups à son camarade.", 3),
+            ("Ce cours était horrible.", None),
+            ("Il est en retard. La blessure est accidentelle.", None),
+        ]
+        for text, expected in cases:
+            with self.subTest(text=text):
+                classifier = Mock(return_value=[{"label": "1 star", "score": 0.82}])
+                classifier.tokenizer.return_value = {"input_ids": [0, 1, 2]}
+                with patch.object(service, 'load_classifier', return_value=classifier):
+                    response = self.client.post('/api/analyze-report', json={"report_text": text})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json['disciplinary_level'], expected)
+                self.assertEqual(response.json['details']['confidence_scope'], 'sentiment')
+                self.assertEqual(response.json['details']['stars'], 1)
+                self.assertEqual(response.json['details']['model'], service.MODEL_ID)
+
+    def test_context_scope_regressions(self):
+        cases = [
+            ("Il a frappé un camarade sans raison.", 3),
+            ("Sans raison, il a frappé un camarade.", 3),
+            ("Il a frappé sans provoquer de blessure.", 3),
+            ("Il n’a pas frappé son camarade.", None),
+            ("Il n'a jamais frappé son camarade.", None),
+            ("Il est parti sans frapper personne.", None),
+            ("Ni violence ni insulte n'ont été constatées.", None),
+            ("Aucune violence, mais il a insulté son camarade.", 2),
+            ("Il n'a pas frappé et il a insulté son camarade.", 2),
+            ("Il a insulté un camarade sans violence.", 2),
+            ("Il n'a pas seulement frappé : il a aussi insulté.", 3),
+            ("La violence n'est pas confirmée.", None),
+            ("Le professeur a lu un texte sur la violence.", None),
+            ("Le texte du signalement indique qu'il a frappé un élève.", 3),
+            ("Il a crié « je vais te frapper ».", 3),
+            ("Il a frappé accidentellement un camarade.", None),
+            ("Il n'a pas frappé. Ensuite il a frappé un camarade.", 3),
+        ]
+        for text, expected in cases:
+            with self.subTest(text=text):
+                self.assertEqual(service.assess_keywords(text)[0], expected)
+
+    def test_context_explanations_and_unique_mentions(self):
+        level, matches, ignored = service.assess_keywords("Il a frappé sans provoquer de blessure.")
+        self.assertEqual(level, 3)
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(ignored[0]['context_reason'], 'negation')
+        self.assertEqual(ignored[0]['keyword'], 'blessure')
+
+    def test_long_token_sequence_not_truncated(self):
+        classifier = Mock()
+        classifier.tokenizer.return_value = {"input_ids": list(range(513))}
+        with patch.object(service, 'load_classifier', return_value=classifier):
+            with self.assertRaises(ValueError):
+                service.classify_report_fr('Texte long')
+        classifier.assert_not_called()
+
+
+if __name__ == '__main__':
+    unittest.main()

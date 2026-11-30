@@ -1,0 +1,156 @@
+{
+  "candidate_model": "artifacts/tfidf_logreg_scolaire_5000_candidate.joblib",
+  "candidate_status": "trained but not deployed; current app model preserved",
+  "active_model_path": "artifacts/tfidf_logreg_scolaire_prototype.joblib",
+  "training_data": "data/balagh_scolaire_synthetique_5000.csv",
+  "rows_total": 5000,
+  "class_distribution_total": {
+    "mineur": 1000,
+    "modere": 1000,
+    "grave": 1000,
+    "a_verifier": 1000,
+    "hors_incident": 1000
+  },
+  "scenario_families_total": 100,
+  "split": "one 80/20 StratifiedGroupKFold holdout, grouped by event family",
+  "train_rows": 4000,
+  "test_rows": 1000,
+  "train_scenario_families": 80,
+  "test_scenario_families": 20,
+  "scenario_overlap": 0,
+  "class_distribution_test": {
+    "mineur": 200,
+    "modere": 200,
+    "grave": 200,
+    "a_verifier": 200,
+    "hors_incident": 200
+  },
+  "accuracy": 0.67,
+  "precision_macro": 0.6931137900132524,
+  "recall_macro": 0.6700000000000002,
+  "f1_macro": 0.6657885712680187,
+  "f1_weighted": 0.6657885712680186,
+  "per_class": {
+    "mineur": {
+      "precision": 0.8862275449101796,
+      "recall": 0.74,
+      "f1": 0.8065395095367848,
+      "support": 200
+    },
+    "modere": {
+      "precision": 0.43859649122807015,
+      "recall": 0.75,
+      "f1": 0.5535055350553506,
+      "support": 200
+    },
+    "grave": {
+      "precision": 0.9389671361502347,
+      "recall": 1.0,
+      "f1": 0.9685230024213075,
+      "support": 200
+    },
+    "a_verifier": {
+      "precision": 0.424,
+      "recall": 0.265,
+      "f1": 0.3261538461538461,
+      "support": 200
+    },
+    "hors_incident": {
+      "precision": 0.7777777777777778,
+      "recall": 0.595,
+      "f1": 0.6742209631728046,
+      "support": 200
+    }
+  },
+  "confusion_matrix_labels": [
+    "mineur",
+    "modere",
+    "grave",
+    "a_verifier",
+    "hors_incident"
+  ],
+  "confusion_matrix": [
+    [
+      148,
+      52,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      150,
+      0,
+      50,
+      0
+    ],
+    [
+      0,
+      0,
+      200,
+      0,
+      0
+    ],
+    [
+      0,
+      100,
+      13,
+      53,
+      34
+    ],
+    [
+      19,
+      40,
+      0,
+      22,
+      119
+    ]
+  ],
+  "classification_report": {
+    "mineur": {
+      "precision": 0.8862275449101796,
+      "recall": 0.74,
+      "f1-score": 0.8065395095367848,
+      "support": 200.0
+    },
+    "modere": {
+      "precision": 0.43859649122807015,
+      "recall": 0.75,
+      "f1-score": 0.5535055350553506,
+      "support": 200.0
+    },
+    "grave": {
+      "precision": 0.9389671361502347,
+      "recall": 1.0,
+      "f1-score": 0.9685230024213075,
+      "support": 200.0
+    },
+    "a_verifier": {
+      "precision": 0.424,
+      "recall": 0.265,
+      "f1-score": 0.3261538461538461,
+      "support": 200.0
+    },
+    "hors_incident": {
+      "precision": 0.7777777777777778,
+      "recall": 0.595,
+      "f1-score": 0.6742209631728046,
+      "support": 200.0
+    },
+    "accuracy": 0.67,
+    "macro avg": {
+      "precision": 0.6931137900132524,
+      "recall": 0.6700000000000002,
+      "f1-score": 0.6657885712680187,
+      "support": 1000.0
+    },
+    "weighted avg": {
+      "precision": 0.6931137900132524,
+      "recall": 0.67,
+      "f1-score": 0.6657885712680186,
+      "support": 1000.0
+    }
+  },
+  "annotation_source": "annotation_ia; aucune validation humaine",
+  "evaluation_warning": "Mesures sur exemples synthétiques et labels générés par IA. Elles ne prédisent pas la performance sur de vrais signalements et ne sont pas directement comparables à l'évaluation du corpus de 196 exemples."
+}

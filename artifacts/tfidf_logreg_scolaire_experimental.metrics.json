@@ -1,0 +1,94 @@
+{
+  "rows": 60,
+  "scenarios": 30,
+  "label_source": "niveau_propose (fictif, non validé par un humain)",
+  "label_mapping": {
+    "faible": "mineur",
+    "moyen": "modere",
+    "élevé": "grave"
+  },
+  "evaluation": "3-fold cross-validation grouped by scenario",
+  "scenario_overlap_total": 0,
+  "folds": [
+    {
+      "fold": 1,
+      "train_scenarios": 20,
+      "validation_scenarios": 10,
+      "accuracy": 0.4,
+      "macro_f1": 0.38918597742127153
+    },
+    {
+      "fold": 2,
+      "train_scenarios": 20,
+      "validation_scenarios": 10,
+      "accuracy": 0.45,
+      "macro_f1": 0.4511784511784512
+    },
+    {
+      "fold": 3,
+      "train_scenarios": 20,
+      "validation_scenarios": 10,
+      "accuracy": 0.15,
+      "macro_f1": 0.13333333333333333
+    }
+  ],
+  "accuracy": 0.3333333333333333,
+  "macro_f1": 0.32711083176199457,
+  "confusion_matrix_labels": [
+    "mineur",
+    "modere",
+    "grave"
+  ],
+  "confusion_matrix": [
+    [
+      4,
+      9,
+      7
+    ],
+    [
+      8,
+      6,
+      6
+    ],
+    [
+      5,
+      5,
+      10
+    ]
+  ],
+  "classification_report": {
+    "mineur": {
+      "precision": 0.23529411764705882,
+      "recall": 0.2,
+      "f1-score": 0.21621621621621623,
+      "support": 20.0
+    },
+    "modere": {
+      "precision": 0.3,
+      "recall": 0.3,
+      "f1-score": 0.3,
+      "support": 20.0
+    },
+    "grave": {
+      "precision": 0.43478260869565216,
+      "recall": 0.5,
+      "f1-score": 0.46511627906976744,
+      "support": 20.0
+    },
+    "accuracy": 0.3333333333333333,
+    "macro avg": {
+      "precision": 0.3233589087809037,
+      "recall": 0.3333333333333333,
+      "f1-score": 0.32711083176199457,
+      "support": 60.0
+    },
+    "weighted avg": {
+      "precision": 0.3233589087809037,
+      "recall": 0.3333333333333333,
+      "f1-score": 0.32711083176199457,
+      "support": 60.0
+    }
+  },
+  "candidate_model": "artifacts/tfidf_logreg_scolaire_experimental.joblib",
+  "warning": "Prototype synthétique uniquement; aucune valeur de validation réelle."
+}
