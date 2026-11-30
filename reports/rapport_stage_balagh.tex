@@ -204,8 +204,6 @@ La stack de Balagh associe un serveur Python, une interface web légère et un c
 \textbf{Transformers et PyTorch} & Chargent, si disponibles, un modèle de sentiment multilingue à titre informatif. Ce résultat ne détermine pas la gravité. & \techlogo{huggingface}\hspace{3pt}\techlogo{pytorch}\\\hline
 \end{longtable}
 \endgroup
-\source{code du projet : \texttt{app.py}, \texttt{nlp/nlp\_service.py}, \texttt{templates/index.html}, \texttt{static/app.js} et artefacts locaux. Joblib est indiqué sans logo, car le projet n’a pas de logo officiel distinct.}
-
 \section{Sécurité, confidentialité et supervision humaine}
 Le champ de saisie est plafonné à 10\,000 caractères et l’API valide que le texte reçu est une chaîne non vide. La couche de contexte tente de repérer les négations dans une fenêtre locale, certains contextes accidentels et des situations pédagogiques; cette heuristique n’est pas un analyseur grammatical complet. Des catégories de risque (arme, automutilation, urgence médicale, personne introuvable, etc.) imposent une orientation vers une vérification humaine.\par
 
