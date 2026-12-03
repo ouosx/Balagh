@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const form = $('report-form'), input = $('report'), panel = document.querySelector('.result');
 let lastResult = null;
+let privacyCheckPending = false;
 function resetResult() {
   lastResult = null;
   $('analysis').hidden = true; $('error').hidden = true; $('empty').hidden = false;
@@ -9,16 +10,16 @@ function resetResult() {
 }
 input.addEventListener('input', () => {
   $('counter').textContent = `${input.value.length.toLocaleString('fr-FR')} / 10 000 caractères`;
+  $('privacy-warning').hidden = true;
+  privacyCheckPending = false;
   resetResult();
 });
 $('clear').addEventListener('click', () => {
-  input.value = ''; input.dispatchEvent(new Event('input')); input.focus();
+  input.value = ''; $('privacy-warning').hidden = true; privacyCheckPending = false;
+  input.dispatchEvent(new Event('input')); input.focus();
 });
-form.addEventListener('submit', async event => {
-  event.preventDefault();
-  if (!input.value.trim()) { input.setCustomValidity('Décrivez la situation avant de lancer l’analyse.'); input.reportValidity(); input.setCustomValidity(''); return; }
+async function analyzeReport(reportText) {
   resetResult();
-  const reportText = input.value.trim();
   panel.setAttribute('aria-busy', 'true');
   $('analyze').disabled = $('clear').disabled = input.disabled = true;
   $('button-text').textContent = 'Analyse en cours…'; $('status').textContent = 'En cours…';
@@ -67,6 +68,58 @@ form.addEventListener('submit', async event => {
     $('analyze').disabled = $('clear').disabled = input.disabled = false;
     $('button-text').textContent = 'Analyser le signalement';
   }
+}
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!input.value.trim()) { input.setCustomValidity('Décrivez la situation avant de lancer l’analyse.'); input.reportValidity(); input.setCustomValidity(''); return; }
+  if (privacyCheckPending) return;
+
+  const reportText = input.value.trim();
+  privacyCheckPending = true;
+  try {
+    const response = await fetch('/api/detect-personal-data', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({report_text: reportText})
+    });
+    let data;
+    try { data = await response.json(); }
+    catch { throw new Error('Impossible de vérifier les données personnelles.'); }
+    if (!response.ok) throw new Error(data.error || 'Impossible de vérifier les données personnelles.');
+    if (data.detected) {
+      const counts = {};
+      for (const match of data.matches) counts[match.label] = (counts[match.label] || 0) + 1;
+      const summary = Object.entries(counts).map(([label, count]) => `${count} ${label.toLowerCase()}${count > 1 ? 's' : ''}`).join(', ');
+      $('privacy-details').textContent = `Détection heuristique : ${summary}. Vérifiez également les données qui pourraient ne pas avoir été reconnues.`;
+      $('masked-preview').value = data.masked_text;
+      $('privacy-warning').hidden = false;
+      $('privacy-warning').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+      return;
+    }
+    privacyCheckPending = false;
+    await analyzeReport(reportText);
+  } catch (error) {
+    privacyCheckPending = false;
+    $('error').hidden = false;
+    $('error').textContent = error.message;
+  }
+});
+$('use-masked').addEventListener('click', () => {
+  input.value = $('masked-preview').value;
+  input.dispatchEvent(new Event('input'));
+  $('privacy-warning').hidden = true;
+  privacyCheckPending = false;
+  analyzeReport(input.value.trim());
+});
+$('continue-with-data').addEventListener('click', () => {
+  $('privacy-warning').hidden = true;
+  privacyCheckPending = false;
+  analyzeReport(input.value.trim());
+});
+$('cancel-privacy').addEventListener('click', () => {
+  $('privacy-warning').hidden = true;
+  privacyCheckPending = false;
+  input.focus();
 });
 $('copy').addEventListener('click', async () => {
   if (!lastResult) return;

@@ -3,6 +3,7 @@ from unittest.mock import Mock, patch
 
 from app import app
 from nlp import nlp_service as service
+from nlp.privacy_detector import detect_personal_data, mask_personal_data
 
 
 class ReportAnalysisTests(unittest.TestCase):
@@ -84,6 +85,35 @@ class ReportAnalysisTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 service.classify_report_fr('Texte long')
         classifier.assert_not_called()
+
+    def test_personal_data_detection_and_api(self):
+        text = "Mme Dupont, matricule ETU-1234, téléphone 06 12 34 56 78, email dupont@example.fr"
+        matches = detect_personal_data(text)
+        kinds = {match["type"] for match in matches}
+        self.assertTrue({"nom", "matricule", "telephone", "email"}.issubset(kinds))
+
+        masked = mask_personal_data(text)
+        self.assertNotIn("Dupont", masked)
+        self.assertNotIn("06 12 34 56 78", masked)
+        self.assertNotIn("dupont@example.fr", masked)
+        self.assertIn("[NOM]", masked)
+
+        response = self.client.post('/api/detect-personal-data', json={"report_text": text})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json["detected"])
+        self.assertNotIn("value", response.json["matches"][0])
+
+    def test_personal_data_detection_invalid_requests(self):
+        for payload in ([], {}, {"report_text": None}, {"report_text": 123}):
+            with self.subTest(payload=payload):
+                response = self.client.post('/api/detect-personal-data', json=payload)
+                self.assertEqual(response.status_code, 400)
+
+        response = self.client.post(
+            '/api/detect-personal-data',
+            json={"report_text": "x" * 10001},
+        )
+        self.assertEqual(response.status_code, 400)
 
 
 if __name__ == '__main__':
