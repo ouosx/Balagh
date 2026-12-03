@@ -6,3 +6,4 @@ sentencepiece>=0.2,<1
 safetensors>=0.4,<1
 scikit-learn>=1.5,<2
 joblib>=1.4,<2
+gunicorn>=23,<24

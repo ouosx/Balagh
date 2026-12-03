@@ -1,6 +1,7 @@
 from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
 from nlp.nlp_service import classify_report_fr, ModelUnavailableError
+import os
 
 app = Flask(__name__)
 CORS(app)  # autorise React à communiquer avec Flask
@@ -8,6 +9,11 @@ CORS(app)  # autorise React à communiquer avec Flask
 @app.route("/", methods=["GET"])
 def home():
     return render_template("index.html")
+
+
+@app.route("/api/health", methods=["GET"])
+def health():
+    return jsonify({"status": "ok"}), 200
 
 
 @app.route("/api/analyze-report", methods=["POST"])
@@ -38,4 +44,8 @@ def analyze_report():
 
 
 if __name__ == "__main__":
-    app.run(debug=False)
+    app.run(
+        host="0.0.0.0",
+        port=int(os.getenv("PORT", "5000")),
+        debug=False,
+    )

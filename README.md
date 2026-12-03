@@ -23,6 +23,24 @@ Sous Windows PowerShell, activez l’environnement avec
 <http://127.0.0.1:5000/> dans le navigateur. L’API accepte un POST JSON sur
 `/api/analyze-report` avec un champ `report_text`.
 
+## Docker
+
+Construisez et démarrez l’application avec Docker Compose :
+
+```bash
+docker compose up --build
+```
+
+L’application est disponible sur <http://localhost:5000/>. Un contrôle de
+santé est exposé sur `/api/health`.
+
+Pour lancer uniquement l’image Docker :
+
+```bash
+docker build -t balagh .
+docker run --rm -p 5000:5000 balagh
+```
+
 ## Modèle de gravité
 
 Le modèle principal chargé par l’application est
