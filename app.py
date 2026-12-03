@@ -1,6 +1,7 @@
 from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
 from nlp.nlp_service import classify_report_fr, ModelUnavailableError
+from nlp.privacy_detector import detect_personal_data, mask_personal_data
 import os
 
 app = Flask(__name__)
@@ -14,6 +15,24 @@ def home():
 @app.route("/api/health", methods=["GET"])
 def health():
     return jsonify({"status": "ok"}), 200
+
+
+@app.route("/api/detect-personal-data", methods=["POST"])
+def detect_personal_data_route():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get("report_text"), str):
+        return jsonify({"error": "Un champ report_text de type chaîne est requis."}), 400
+
+    text = data["report_text"]
+    if len(text) > 10000:
+        return jsonify({"error": "Le signalement dépasse 10 000 caractères."}), 400
+
+    matches = detect_personal_data(text)
+    return jsonify({
+        "detected": bool(matches),
+        "matches": matches,
+        "masked_text": mask_personal_data(text),
+    }), 200
 
 
 @app.route("/api/analyze-report", methods=["POST"])
