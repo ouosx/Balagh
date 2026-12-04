@@ -12,9 +12,51 @@ def home():
     return render_template("index.html")
 
 
+EXAMPLES = [
+    {
+        "id": "retard",
+        "title": "Retard",
+        "category_hint": "mineur",
+        "report_text": (
+            "Ce matin, un élève est arrivé en retard de quinze minutes "
+            "en cours de mathématiques, sans autre incident."
+        ),
+    },
+    {
+        "id": "insulte",
+        "title": "Insulte",
+        "category_hint": "modere",
+        "report_text": (
+            "Pendant la récréation, un élève a insulté un camarade "
+            "devant plusieurs témoins."
+        ),
+    },
+    {
+        "id": "violence",
+        "title": "Violence",
+        "category_hint": "grave",
+        "report_text": (
+            "Dans le couloir après le cours, un élève a frappé un camarade "
+            "et l'a fait tomber."
+        ),
+    },
+    {
+        "id": "hors_incident",
+        "title": "Hors incident",
+        "category_hint": "hors_incident",
+        "report_text": "L'élève a beaucoup participé au cours aujourd'hui.",
+    },
+]
+
+
 @app.route("/api/health", methods=["GET"])
 def health():
     return jsonify({"status": "ok"}), 200
+
+
+@app.route("/api/examples", methods=["GET"])
+def examples():
+    return jsonify({"examples": EXAMPLES}), 200
 
 
 @app.route("/api/detect-personal-data", methods=["POST"])

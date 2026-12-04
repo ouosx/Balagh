@@ -4,3 +4,27 @@
 .header-links{display:flex;align-items:center;gap:24px}.reglement-section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;margin:10px 0 40px;box-shadow:0 6px 24px #183b3403}.reglement-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:22px}.reglement-heading h2{font-size:22px;margin:5px 0}.reglement-heading p{font-size:13px;color:var(--muted);margin:0}.reglement-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.document-link{display:inline-flex;align-items:center;gap:12px;text-decoration:none;white-space:nowrap}.reglement-viewer{display:block;width:100%;height:min(78vh,900px);min-height:480px;border:1px solid var(--line);border-radius:10px;background:#f5f5f2}@media(max-width:800px){.header-links{gap:14px}.reglement-heading{align-items:flex-start;flex-direction:column}.reglement-section{padding:20px}.reglement-viewer{height:75vh;min-height:420px}}@media(max-width:430px){.header-links{gap:10px}.header-links .guide-link{font-size:10px}.document-link{font-size:11px;padding:10px 12px}.reglement-actions{align-items:stretch;flex-direction:column}.reglement-viewer{min-height:360px}}
 
 .privacy-warning{margin:18px 0;padding:16px;border:1px solid #d9be86;border-radius:10px;background:#fbf7e9;color:var(--ink)}.privacy-warning strong{display:block;margin-bottom:4px}.privacy-warning textarea{height:90px;min-height:90px;margin:8px 0 12px;background:#fff}.privacy-warning label{display:block;font-size:12px}.privacy-warning .form-actions{justify-content:flex-start;flex-wrap:wrap}.privacy-warning .primary{gap:8px}@media(max-width:430px){.privacy-warning .form-actions{align-items:stretch;flex-direction:column}}
+
+.theme-toggle{background:#fff;border:1px solid #dce2d6;color:var(--ink);border-radius:9px;padding:8px 12px;font-size:12px;font-weight:600;cursor:pointer}
+.examples-block{margin:-8px 0 18px}.examples-heading{margin:0 0 8px;display:block}.examples{display:flex;flex-wrap:wrap;gap:8px}.example-chip{background:#f4f6f0;border:1px solid #dce2d6;border-radius:20px;padding:6px 12px;font-size:12px;color:var(--ink);cursor:pointer}.example-chip:hover{background:#e8eee3}
+.history-block{border-top:1px solid var(--line);margin-top:8px;padding-top:16px}.history-heading{display:flex;align-items:center;justify-content:space-between}.history-heading h3{margin:0;font-size:13px}.text-button{background:none;border:0;color:#6d7a6c;font-size:12px;cursor:pointer;padding:0}.history-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}.history-item{width:100%;text-align:left;background:#fbfcf9;border:1px solid #e4e7df;border-radius:10px;padding:10px 12px;display:grid;gap:2px;cursor:pointer}.history-item strong{font-size:12px}.history-item span{font-size:10px;color:#7c857b}.history-item em{font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.history-empty{font-size:12px;color:var(--muted)}
+.next-steps{margin:0 0 8px;padding-left:18px;font-size:12px;color:var(--muted)}.next-steps li{margin:4px 0}.result-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+
+html[data-theme="dark"]{--ink:#e7eee8;--muted:#a7b3ab;--paper:#121816;--line:#2a3530;--gold:#c9ae74}
+html[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+html[data-theme="dark"] header,html[data-theme="dark"] .card,html[data-theme="dark"] .reglement-section{background:#1a211e;border-color:var(--line)}
+html[data-theme="dark"] textarea,html[data-theme="dark"] .history-item,html[data-theme="dark"] .example-chip,html[data-theme="dark"] .theme-toggle,html[data-theme="dark"] .secondary{background:#151c19;border-color:#33413b;color:var(--ink)}
+html[data-theme="dark"] .primary{background:#dce8de;color:#13201b;border-color:#dce8de}
+html[data-theme="dark"] .empty{background:radial-gradient(ellipse at center,#1e2823 0%,#151c19 65%);border-color:#33413b}
+html[data-theme="dark"] .level-card{background:#24302b}
+html[data-theme="dark"] .privacy-warning,html[data-theme="dark"] .review-note{background:#2a2618;border-color:#8d7744;color:#e8dcb8}
+html[data-theme="dark"] .status{background:#24302b;color:#c5d4c8}
+
+@media print{
+  header,nav,.editor,.guide,.reglement-section,footer,.result-actions,.editor-note{display:none!important}
+  main{max-width:none;padding:0}
+  .workspace{display:block}
+  .result{box-shadow:none;border:0;padding:0}
+  #analysis{display:block!important}
+}
+
