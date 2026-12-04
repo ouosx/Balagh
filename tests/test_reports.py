@@ -20,8 +20,11 @@ class ReportAnalysisTests(unittest.TestCase):
 
     def test_missing_model(self):
         with patch.object(service, 'load_classifier', side_effect=service.ModelUnavailableError('Indisponible')):
-            response = self.client.post('/api/analyze-report', json={"report_text": "Un incident."})
-        self.assertEqual(response.status_code, 503)
+            with patch.object(service, 'load_severity_model', side_effect=service.ModelUnavailableError('Indisponible')):
+                response = self.client.post('/api/analyze-report', json={"report_text": "Un incident."})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json['category'], 'a_verifier')
+        self.assertEqual(response.json['details']['method'], 'rules_fallback')
 
     def test_rules_and_api(self):
         cases = [
@@ -40,12 +43,13 @@ class ReportAnalysisTests(unittest.TestCase):
                 classifier = Mock(return_value=[{"label": "1 star", "score": 0.82}])
                 classifier.tokenizer.return_value = {"input_ids": [0, 1, 2]}
                 with patch.object(service, 'load_classifier', return_value=classifier):
-                    response = self.client.post('/api/analyze-report', json={"report_text": text})
+                    with patch.object(service, 'load_severity_model', side_effect=service.ModelUnavailableError('absent')):
+                        response = self.client.post('/api/analyze-report', json={"report_text": text})
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.json['disciplinary_level'], expected)
                 self.assertEqual(response.json['details']['confidence_scope'], 'sentiment')
                 self.assertEqual(response.json['details']['stars'], 1)
-                self.assertEqual(response.json['details']['model'], service.MODEL_ID)
+                self.assertEqual(response.json['details']['model'], service.SEVERITY_MODEL_ID)
 
     def test_context_scope_regressions(self):
         cases = [
@@ -82,8 +86,10 @@ class ReportAnalysisTests(unittest.TestCase):
         classifier = Mock()
         classifier.tokenizer.return_value = {"input_ids": list(range(513))}
         with patch.object(service, 'load_classifier', return_value=classifier):
-            with self.assertRaises(ValueError):
-                service.classify_report_fr('Texte long')
+            with patch.object(service, 'load_severity_model', side_effect=service.ModelUnavailableError('absent')):
+                result = service.classify_report_fr('Texte long')
+        self.assertEqual(result['label'], 'a_verifier')
+        self.assertIsNone(result['stars'])
         classifier.assert_not_called()
 
     def test_personal_data_detection_and_api(self):
@@ -102,6 +108,17 @@ class ReportAnalysisTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json["detected"])
         self.assertNotIn("value", response.json["matches"][0])
+
+    def test_examples_endpoint(self):
+        response = self.client.get("/api/examples")
+        self.assertEqual(response.status_code, 200)
+        examples = response.json["examples"]
+        self.assertGreaterEqual(len(examples), 4)
+        for example in examples:
+            self.assertIn("id", example)
+            self.assertIn("title", example)
+            self.assertIn("report_text", example)
+            self.assertTrue(example["report_text"].strip())
 
     def test_personal_data_detection_invalid_requests(self):
         for payload in ([], {}, {"report_text": None}, {"report_text": 123}):
