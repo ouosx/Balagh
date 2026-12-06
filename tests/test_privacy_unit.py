@@ -32,6 +32,14 @@ class PrivacyDetectorUnitTests(unittest.TestCase):
         self.assertIn("[TÉLÉPHONE]", masked)
         self.assertIn("[E-MAIL]", masked)
 
+    def test_mask_replaces_repeated_email_addresses(self):
+        text = "Contact : TEST@example.com ou TEST@example.com."
+        self.assertEqual(
+            mask_personal_data(text),
+            "Contact : [E-MAIL] ou [E-MAIL].",
+        )
+
+    
     def test_matches_are_sorted_and_unique(self):
         text = "dupont@example.fr et encore dupont@example.fr"
         matches = detect_personal_data(text)
