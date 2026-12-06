@@ -77,31 +77,43 @@ def detect_personal_data_route():
     }), 200
 
 
+def build_analysis_response(report_text, result):
+    return {
+        "report_text": report_text,
+        "disciplinary_level": result["level"],
+        "category": result["label"],
+        "details": {
+            "confidence": result["confidence"],
+            "model": result["model"],
+            "sentiment_model": result["sentiment_model"],
+            "requires_review": result["requires_review"],
+            "stars": result["stars"],
+            "confidence_scope": result["confidence_scope"],
+            "severity_confidence": result["severity_confidence"],
+            "severity_model": result["severity_model"],
+            "method": result["method"],
+            "severe_keyword": result["severe_keyword"],
+            "reason": result["reason"],
+            "matched_keywords": result["matched_keywords"],
+            "contextual_mentions": result["contextual_mentions"],
+        },
+    }
+
+
 @app.route("/api/analyze-report", methods=["POST"])
 def analyze_report():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         return jsonify({"error": "Un objet JSON est requis."}), 400
+
     try:
         result = classify_report_fr(data.get("report_text"))
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     except ModelUnavailableError as exc:
         return jsonify({"error": str(exc), "code": "model_unavailable"}), 503
-    return jsonify({
-        "report_text": data["report_text"],
-        "disciplinary_level": result["level"],
-        "category": result["label"],
-        "details": {"confidence": result["confidence"], "model": result["model"],
-                    "sentiment_model": result["sentiment_model"],
-                    "requires_review": result["requires_review"],
-                    "stars": result["stars"], "confidence_scope": result["confidence_scope"],
-                    "severity_confidence": result["severity_confidence"],
-                    "severity_model": result["severity_model"], "method": result["method"],
-                    "severe_keyword": result["severe_keyword"], "reason": result["reason"],
-                    "matched_keywords": result["matched_keywords"],
-                    "contextual_mentions": result["contextual_mentions"]}
-    }), 200
+
+    return jsonify(build_analysis_response(data["report_text"], result)), 200
 
 
 if __name__ == "__main__":
