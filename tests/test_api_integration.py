@@ -123,6 +123,55 @@ class ApiIntegrationTests(unittest.TestCase):
         broken = self.client.post("/api/analyze-report", data="{", content_type="application/json")
         self.assertEqual(broken.status_code, 400)
 
+    def test_unknown_route_returns_404(self):
+        response = self.client.get("/api/unknown")
+        self.assertEqual(response.status_code, 404)
+
+    def test_health_rejects_post(self):
+        response = self.client.post("/api/health")
+        self.assertEqual(response.status_code, 405)
+        allowed_methods = response.headers["Allow"].split(", ")
+        self.assertIn("GET", allowed_methods)
+
+    def test_privacy_accepts_report_at_character_limit(self):
+        text = "é" * 10_000
+        response = self.client.post(
+            "/api/detect-personal-data", json={"report_text": text}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json, {
+            "detected": False,
+            "matches": [],
+            "masked_text": text,
+        })
+
+    def test_privacy_rejects_report_over_character_limit(self):
+        response = self.client.post(
+            "/api/detect-personal-data", json={"report_text": "é" * 10_001}
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json["error"],
+            "Le signalement dépasse 10 000 caractères.",
+        )
+
+    def test_analyze_returns_503_when_model_is_unavailable(self):
+        with patch(
+            "app.classify_report_fr",
+            side_effect=service.ModelUnavailableError("Modèle indisponible"),
+        ):
+            response = self.client.post(
+                "/api/analyze-report",
+                json={"report_text": "Un élève est arrivé en retard."},
+            )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json, {
+            "error": "Modèle indisponible",
+            "code": "model_unavailable",
+        })
+
+
     def test_deployed_severity_model_when_present(self):
         if not service.SEVERITY_MODEL_PATH.exists():
             self.skipTest("modèle de gravité déployé absent")
